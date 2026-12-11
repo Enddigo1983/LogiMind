@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="LogiMindDefinitions" targetNamespace="urn:logimind:warehouse">
+  <bpmn:process id="Warehouse" name="Обработка заказа на складе" isExecutable="false">
+    <bpmn:documentation>Концептуальная BPMN-схема базового сценария и возврата после контроля качества. Построенный из событий DFG отображается отдельно в приложении.</bpmn:documentation>
+    <bpmn:startEvent id="Start" name="Заказ получен"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:task id="Receiving" name="Регистрация заказа"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="Stock" name="Проверка остатков"><bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="Reservation" name="Резервирование"><bpmn:incoming>F3</bpmn:incoming><bpmn:outgoing>F4</bpmn:outgoing></bpmn:task>
+    <bpmn:exclusiveGateway id="Merge" gatewayDirection="Converging"><bpmn:incoming>F4</bpmn:incoming><bpmn:incoming>F8</bpmn:incoming><bpmn:outgoing>F5</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:task id="Picking" name="Сборка"><bpmn:incoming>F5</bpmn:incoming><bpmn:outgoing>F6</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="Quality" name="Контроль качества"><bpmn:incoming>F6</bpmn:incoming><bpmn:outgoing>F7</bpmn:outgoing></bpmn:task>
+    <bpmn:exclusiveGateway id="Accepted" name="Контроль пройден?" gatewayDirection="Diverging"><bpmn:incoming>F7</bpmn:incoming><bpmn:outgoing>F8</bpmn:outgoing><bpmn:outgoing>F9</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:task id="Packaging" name="Упаковка"><bpmn:incoming>F9</bpmn:incoming><bpmn:outgoing>F10</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="Shipping" name="Передача в доставку"><bpmn:incoming>F10</bpmn:incoming><bpmn:outgoing>F11</bpmn:outgoing></bpmn:task>
+    <bpmn:endEvent id="End" name="Заказ передан"><bpmn:incoming>F11</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="Receiving"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Receiving" targetRef="Stock"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Stock" targetRef="Reservation"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="Reservation" targetRef="Merge"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Merge" targetRef="Picking"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="Picking" targetRef="Quality"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="Quality" targetRef="Accepted"/>
+    <bpmn:sequenceFlow id="F8" name="Нет" sourceRef="Accepted" targetRef="Merge"/>
+    <bpmn:sequenceFlow id="F9" name="Да" sourceRef="Accepted" targetRef="Packaging"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Packaging" targetRef="Shipping"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Shipping" targetRef="End"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="WarehouseDiagram">
+    <bpmndi:BPMNPlane id="WarehousePlane" bpmnElement="Warehouse">
+      <bpmndi:BPMNShape id="StartShape" bpmnElement="Start"><dc:Bounds x="35" y="144" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReceivingShape" bpmnElement="Receiving"><dc:Bounds x="102" y="128" width="115" height="68"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StockShape" bpmnElement="Stock"><dc:Bounds x="246" y="128" width="115" height="68"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReservationShape" bpmnElement="Reservation"><dc:Bounds x="390" y="128" width="115" height="68"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="MergeShape" bpmnElement="Merge" isMarkerVisible="true"><dc:Bounds x="535" y="137" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PickingShape" bpmnElement="Picking"><dc:Bounds x="615" y="128" width="107" height="68"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="QualityShape" bpmnElement="Quality"><dc:Bounds x="752" y="128" width="115" height="68"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptedShape" bpmnElement="Accepted" isMarkerVisible="true">
+        <dc:Bounds x="897" y="137" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="874" y="195" width="96" height="32"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PackagingShape" bpmnElement="Packaging"><dc:Bounds x="978" y="128" width="107" height="68"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ShippingShape" bpmnElement="Shipping"><dc:Bounds x="1115" y="128" width="112" height="68"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndShape" bpmnElement="End"><dc:Bounds x="1257" y="144" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1Edge" bpmnElement="F1"><di:waypoint x="71" y="162"/><di:waypoint x="102" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2Edge" bpmnElement="F2"><di:waypoint x="217" y="162"/><di:waypoint x="246" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3Edge" bpmnElement="F3"><di:waypoint x="361" y="162"/><di:waypoint x="390" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4Edge" bpmnElement="F4"><di:waypoint x="505" y="162"/><di:waypoint x="535" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5Edge" bpmnElement="F5"><di:waypoint x="585" y="162"/><di:waypoint x="615" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6Edge" bpmnElement="F6"><di:waypoint x="722" y="162"/><di:waypoint x="752" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7Edge" bpmnElement="F7"><di:waypoint x="867" y="162"/><di:waypoint x="897" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8Edge" bpmnElement="F8"><di:waypoint x="922" y="137"/><di:waypoint x="922" y="75"/><di:waypoint x="560" y="75"/><di:waypoint x="560" y="137"/><bpmndi:BPMNLabel><dc:Bounds x="738" y="52" width="30" height="20"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9Edge" bpmnElement="F9"><di:waypoint x="947" y="162"/><di:waypoint x="978" y="162"/><bpmndi:BPMNLabel><dc:Bounds x="952" y="138" width="26" height="20"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10Edge" bpmnElement="F10"><di:waypoint x="1085" y="162"/><di:waypoint x="1115" y="162"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11Edge" bpmnElement="F11"><di:waypoint x="1227" y="162"/><di:waypoint x="1257" y="162"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

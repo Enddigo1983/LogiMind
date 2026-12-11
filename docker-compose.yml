@@ -1,0 +1,61 @@
+name: logimind
+services:
+  db:
+    image: postgres:16.11-bookworm
+    environment:
+      POSTGRES_DB: logimind
+      POSTGRES_USER: logimind
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-logimind-local-db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logimind -d logimind"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  analytics:
+    build: ./analytics-service
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/logimind?reWriteBatchedInserts=true
+      DB_USER: logimind
+      DB_PASSWORD: ${DB_PASSWORD:-logimind-local-db}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      JWT_SECRET: ${JWT_SECRET:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      ANALYTICS_URL: http://analytics:8002
+    networks: [data, web]
+    depends_on:
+      db: {condition: service_healthy}
+      analytics: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+  frontend:
+    build: ./frontend
+    ports:
+      - "${APP_HOST:-127.0.0.1}:${APP_PORT:-8080}:8080"
+    networks: [web]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+networks:
+  data:
+    internal: true
+  web: {}
+volumes:
+  pgdata:

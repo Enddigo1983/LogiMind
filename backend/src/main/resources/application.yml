@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/logimind}
+    username: ${DB_USER:logimind}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 32MB
+      max-request-size: 34MB
+  jackson:
+    default-property-inclusion: always
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+logimind:
+  jwt-secret: ${JWT_SECRET:}
+  demo: ${DEMO_MODE:false}
+  analytics-url: ${ANALYTICS_URL:http://localhost:8002}
+  pdf-font: ${PDF_FONT:/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf}
